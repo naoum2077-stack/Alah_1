@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini - جالب بيانات الشموع اليابانية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">G</div>
+                <div class="logo-text">
+                    <h1>Gemini</h1>
+                    <p>جالب بيانات الشموع اليابانية المتقدم</p>
+                </div>
+            </div>
+            
+            <div class="api-key-container">
+                <i class="fas fa-key" style="color: #60a5fa;"></i>
+                <input type="password" id="api-key-input" placeholder="أدخل مفتاح API الخاص بك من Twelvedata">
+                <button id="save-api-key">
+                    <i class="fas fa-save"></i> حفظ
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="main-content">
+            <!-- لوحة أزواج العملات -->
+            <div class="pairs-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-coins"></i> أزواج العملات</h3>
+                    <span id="total-pairs">26 زوج</span>
+                </div>
+                
+                <div class="search-box">
+                    <input type="text" id="pair-search" placeholder="ابحث عن زوج عملات...">
+                </div>
+                
+                <div class="pairs-list" id="pairs-list">
+                    <!-- سيتم ملؤها بالجافاسكريبت -->
+                </div>
+            </div>
+            
+            <!-- المحتوى الرئيسي -->
+            <div class="main-panel">
+                <!-- لوحة التحكم -->
+                <div class="control-panel">
+                    <div class="control-header">
+                        <div class="selected-pair">
+                            <div class="pair-badge" id="selected-symbol">EUR/USD</div>
+                            <div class="pair-full-name" id="selected-name">يورو / دولار أمريكي</div>
+                        </div>
+                        
+                        <div class="control-buttons">
+                            <button class="btn btn-danger" id="clear-data" title="مسح البيانات">
+                                <i class="fas fa-trash"></i> مسح
+                            </button>
+                            <button class="btn btn-warning" id="copy-data" disabled title="نسخ البيانات">
+                                <i class="fas fa-copy"></i> نسخ
+                            </button>
+                            <button class="btn btn-primary" id="fetch-data">
+                                <i class="fas fa-download"></i> جلب البيانات
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="controls-grid">
+                        <div class="control-group">
+                            <label for="interval-select"><i class="fas fa-clock"></i> الإطار الزمني</label>
+                            <select id="interval-select">
+                                <option value="1min">دقيقة واحدة (1min)</option>
+                                <option value="5min" selected>خمس دقائق (5min)</option>
+                                <option value="15min">خمسة عشر دقيقة (15min)</option>
+                                <option value="30min">ثلاثون دقيقة (30min)</option>
+                                <option value="45min">خمس وأربعون دقيقة (45min)</option>
+                                <option value="1h">ساعة واحدة (1h)</option>
+                                <option value="2h">ساعتين (2h)</option>
+                                <option value="4h">أربع ساعات (4h)</option>
+                                <option value="1day">يوم واحد (1day)</option>
+                                <option value="1week">أسبوع واحد (1week)</option>
+                                <option value="1month">شهر واحد (1month)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="output-size"><i class="fas fa-chart-bar"></i> عدد الشموع</label>
+                            <input type="number" id="output-size" value="100" min="10" max="5000">
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="timezone"><i class="fas fa-globe"></i> المنطقة الزمنية</label>
+                            <select id="timezone">
+                                <option value="UTC" selected>UTC (التوقيت العالمي)</option>
+                                <option value="Asia/Riyadh">Asia/Riyadh (الرياض)</option>
+                                <option value="Europe/London">Europe/London (لندن)</option>
+                                <option value="America/New_York">America/New_York (نيويورك)</option>
+                                <option value="Asia/Tokyo">Asia/Tokyo (طوكيو)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="loader" id="loader">
+                        <div class="loader-spinner"></div>
+                    </div>
+                </div>
+                
+                <!-- منطقة النتائج -->
+                <div class="results-panel">
+                    <div class="results-header">
+                        <h3><i class="fas fa-database"></i> بيانات الشموع اليابانية</h3>
+                        <div class="results-info">
+                            <div class="candle-count" id="candle-count">0 شمعة</div>
+                            <div id="last-update"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-message status-info" id="status-message">
+                        <i class="fas fa-info-circle"></i>
+                        <span>أدخل مفتاح API، اختر زوج عملات، واضغط على "جلب البيانات"</span>
+                    </div>
+                    
+                    <div class="data-output-container">
+                        <div id="data-output">{
+    "note": "البيانات ستظهر هنا بعد جلبها بنجاح",
+    "instructions": "1. أدخل مفتاح API في الأعلى واحفظه\n2. اختر زوج عملات من القائمة اليسرى\n3. اضبط الإعدادات كما تريد\n4. اضغط على 'جلب البيانات'"
+}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 Gemini - أداة متقدمة لجلب بيانات الشموع اليابانية من Twelvedata API</p>
+            <div class="footer-links">
+                <a href="https://twelvedata.com/apikey" target="_blank"><i class="fas fa-key"></i> الحصول على مفتاح API</a>
+                <a href="https://twelvedata.com/docs" target="_blank"><i class="fas fa-book"></i> وثائق Twelvedata</a>
+                <a href="#" id="export-data"><i class="fas fa-file-export"></i> تصدير البيانات</a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
